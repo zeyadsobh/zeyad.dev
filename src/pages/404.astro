@@ -12,7 +12,7 @@ import Base from "../layouts/Base.astro";
       <span class="snake-line" aria-hidden="true" />
       <span class="snake-score" id="snake-score">Score 0</span>
     </div>
-    <canvas id="snake-canvas" width="260" height="156" tabindex="0" aria-label="Mini Snake game" />
+    <canvas id="snake-canvas" width="270" height="162" tabindex="0" aria-label="Mini Snake game" />
     <p class="snake-hint" id="snake-hint">Arrow keys, WASD, or tap to start.</p>
   </div>
 
@@ -24,11 +24,12 @@ import Base from "../layouts/Base.astro";
 
 <style>
   .sub {
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.4rem;
   }
 
   .snake-frame {
-    max-width: 18.5rem;
+    max-width: 19rem;
+    margin: 0 auto;
     background: var(--surface);
     box-shadow: var(--ring);
     border-radius: 6px;
@@ -62,7 +63,7 @@ import Base from "../layouts/Base.astro";
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 260 / 156;
+    aspect-ratio: 270 / 162;
     background: var(--bg);
     box-shadow: inset 0 0 0 1px var(--line);
     border-radius: 4px;
@@ -89,10 +90,10 @@ import Base from "../layouts/Base.astro";
 
   if (canvas && scoreEl && hintEl) {
     const ctx = canvas.getContext("2d")!;
-    const COLS = 20;
-    const ROWS = 12;
-    const CELL = 13;
-    const STEP_MS = 70;
+    const COLS = 30;
+    const ROWS = 18;
+    const CELL = 9;
+    const STEP_MS = 105;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     canvas.width = COLS * CELL * dpr;
     canvas.height = ROWS * CELL * dpr;
@@ -102,7 +103,7 @@ import Base from "../layouts/Base.astro";
     let snake: Pt[] = [];
     let dir: Pt = { x: 1, y: 0 };
     let queue: Pt[] = [];
-    let food: Pt = { x: 14, y: 6 };
+    let food: Pt = { x: 21, y: 9 };
     let score = 0;
     let best = 0;
     try {
@@ -141,13 +142,13 @@ import Base from "../layouts/Base.astro";
 
     function reset() {
       snake = [
-        { x: 6, y: 6 },
-        { x: 5, y: 6 },
-        { x: 4, y: 6 },
+        { x: 9, y: 9 },
+        { x: 8, y: 9 },
+        { x: 7, y: 9 },
       ];
       dir = { x: 1, y: 0 };
       queue = [];
-      food = { x: 14, y: 6 };
+      food = { x: 21, y: 9 };
       score = 0;
       updateHud();
       draw();
@@ -159,12 +160,12 @@ import Base from "../layouts/Base.astro";
       ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
 
       ctx.strokeStyle = c.fg;
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(food.x * CELL + 2.5, food.y * CELL + 2.5, CELL - 5, CELL - 5);
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(food.x * CELL + 1.8, food.y * CELL + 1.8, CELL - 3.6, CELL - 3.6);
 
       snake.forEach((seg, idx) => {
         ctx.fillStyle = idx === 0 ? c.fg : c.muted;
-        ctx.fillRect(seg.x * CELL + 1.25, seg.y * CELL + 1.25, CELL - 2.5, CELL - 2.5);
+        ctx.fillRect(seg.x * CELL + 1, seg.y * CELL + 1, CELL - 2, CELL - 2);
       });
     }
 
@@ -239,7 +240,7 @@ import Base from "../layouts/Base.astro";
       if (next.x === ref.x && next.y === ref.y) return;
       if (queue.length < 2) queue.push(next);
 
-      if (wasEmpty && queue.length === 1 && performance.now() - lastStepAt >= 32) {
+      if (wasEmpty && queue.length === 1 && performance.now() - lastStepAt >= 45) {
         step();
         if (state === "running") {
           resetLoop();
