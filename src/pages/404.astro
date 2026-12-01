@@ -4,7 +4,7 @@ import Base from "../layouts/Base.astro";
 
 <Base title="Not found · Zeyad Sobh" current="none">
   <h1>Not found</h1>
-  <p class="sub">There is nothing at this address.</p>
+  <p class="sub">There's nothing at this address. Since you're here, play a round of Snake.</p>
 
   <div class="snake-frame">
     <div class="snake-hud">
@@ -12,8 +12,8 @@ import Base from "../layouts/Base.astro";
       <span class="snake-line" aria-hidden="true" />
       <span class="snake-score" id="snake-score">Score 0</span>
     </div>
-    <canvas id="snake-canvas" width="520" height="280" tabindex="0" aria-label="Mini Snake game" />
-    <p class="snake-hint" id="snake-hint">Press an arrow key, WASD, or tap to play.</p>
+    <canvas id="snake-canvas" width="260" height="156" tabindex="0" aria-label="Mini Snake game" />
+    <p class="snake-hint" id="snake-hint">Arrow keys, WASD, or tap to start.</p>
   </div>
 
   <footer slot="footer" class="site-foot">
@@ -28,18 +28,19 @@ import Base from "../layouts/Base.astro";
   }
 
   .snake-frame {
+    max-width: 18.5rem;
     background: var(--surface);
     box-shadow: var(--ring);
     border-radius: 6px;
-    padding: 0.85rem 1rem 0.75rem;
+    padding: 0.7rem 0.8rem 0.65rem;
   }
 
   .snake-hud {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 0.65rem;
-    font-size: 13px;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+    font-size: 12.5px;
   }
 
   .snake-title {
@@ -61,7 +62,7 @@ import Base from "../layouts/Base.astro";
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 520 / 280;
+    aspect-ratio: 260 / 156;
     background: var(--bg);
     box-shadow: inset 0 0 0 1px var(--line);
     border-radius: 4px;
@@ -75,8 +76,8 @@ import Base from "../layouts/Base.astro";
   }
 
   .snake-hint {
-    margin-top: 0.55rem;
-    font-size: 12.5px;
+    margin-top: 0.45rem;
+    font-size: 12px;
     color: var(--muted);
   }
 </style>
@@ -88,9 +89,10 @@ import Base from "../layouts/Base.astro";
 
   if (canvas && scoreEl && hintEl) {
     const ctx = canvas.getContext("2d")!;
-    const COLS = 26;
-    const ROWS = 14;
-    const CELL = 20;
+    const COLS = 20;
+    const ROWS = 12;
+    const CELL = 13;
+    const STEP_MS = 70;
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     canvas.width = COLS * CELL * dpr;
     canvas.height = ROWS * CELL * dpr;
@@ -100,7 +102,7 @@ import Base from "../layouts/Base.astro";
     let snake: Pt[] = [];
     let dir: Pt = { x: 1, y: 0 };
     let queue: Pt[] = [];
-    let food: Pt = { x: 18, y: 7 };
+    let food: Pt = { x: 14, y: 6 };
     let score = 0;
     let best = 0;
     try {
@@ -109,6 +111,7 @@ import Base from "../layouts/Base.astro";
 
     let state: "idle" | "running" | "over" = "idle";
     let timer: number | undefined;
+    let lastStepAt = 0;
 
     function colors() {
       const s = getComputedStyle(document.documentElement);
@@ -138,13 +141,13 @@ import Base from "../layouts/Base.astro";
 
     function reset() {
       snake = [
-        { x: 7, y: 7 },
-        { x: 6, y: 7 },
-        { x: 5, y: 7 },
+        { x: 6, y: 6 },
+        { x: 5, y: 6 },
+        { x: 4, y: 6 },
       ];
       dir = { x: 1, y: 0 };
       queue = [];
-      food = { x: 18, y: 7 };
+      food = { x: 14, y: 6 };
       score = 0;
       updateHud();
       draw();
@@ -156,12 +159,12 @@ import Base from "../layouts/Base.astro";
       ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
 
       ctx.strokeStyle = c.fg;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(food.x * CELL + 4, food.y * CELL + 4, CELL - 8, CELL - 8);
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(food.x * CELL + 2.5, food.y * CELL + 2.5, CELL - 5, CELL - 5);
 
       snake.forEach((seg, idx) => {
         ctx.fillStyle = idx === 0 ? c.fg : c.muted;
-        ctx.fillRect(seg.x * CELL + 2, seg.y * CELL + 2, CELL - 4, CELL - 4);
+        ctx.fillRect(seg.x * CELL + 1.25, seg.y * CELL + 1.25, CELL - 2.5, CELL - 2.5);
       });
     }
 
@@ -172,20 +175,26 @@ import Base from "../layouts/Base.astro";
       }
       state = nextState;
       if (nextState === "over") {
-        hintEl!.textContent = "Game over. Press Space, an arrow key, or tap to play again.";
+        hintEl!.textContent = "Tangled up. Space, arrow, or tap to play again.";
       }
       draw();
     }
 
+    function resetLoop() {
+      if (timer !== undefined) clearInterval(timer);
+      timer = window.setInterval(step, STEP_MS);
+    }
+
     function step() {
+      lastStepAt = performance.now();
       if (queue.length > 0) {
         dir = queue.shift()!;
       }
-      const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-      if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
-        stop("over");
-        return;
-      }
+      const head = {
+        x: (snake[0].x + dir.x + COLS) % COLS,
+        y: (snake[0].y + dir.y + ROWS) % ROWS,
+      };
+
       const eating = head.x === food.x && head.y === food.y;
       const bodyToCheck = eating ? snake : snake.slice(0, -1);
       if (bodyToCheck.some((p) => p.x === head.x && p.y === head.y)) {
@@ -216,16 +225,26 @@ import Base from "../layouts/Base.astro";
         dir = initialDir;
       }
       state = "running";
-      hintEl!.textContent = "Arrow keys, WASD, or swipe to steer.";
-      if (timer !== undefined) clearInterval(timer);
-      timer = window.setInterval(step, 105);
+      hintEl!.textContent = "Walls wrap. Avoid your tail.";
+      step();
+      if (state === "running") {
+        resetLoop();
+      }
     }
 
-    function enqueueDir(next: Pt) {
-      const ref = queue.length > 0 ? queue[queue.length - 1] : dir;
+    function steer(next: Pt) {
+      const wasEmpty = queue.length === 0;
+      const ref = wasEmpty ? dir : queue[queue.length - 1];
       if ((next.x !== 0 && next.x === -ref.x) || (next.y !== 0 && next.y === -ref.y)) return;
       if (next.x === ref.x && next.y === ref.y) return;
       if (queue.length < 2) queue.push(next);
+
+      if (wasEmpty && queue.length === 1 && performance.now() - lastStepAt >= 32) {
+        step();
+        if (state === "running") {
+          resetLoop();
+        }
+      }
     }
 
     const keyMap: Record<string, Pt> = {
@@ -251,7 +270,7 @@ import Base from "../layouts/Base.astro";
         if (state !== "running") {
           start(mapped);
         } else {
-          enqueueDir(mapped);
+          steer(mapped);
         }
       } else if (e.key === " " && state !== "running") {
         e.preventDefault();
@@ -259,13 +278,19 @@ import Base from "../layouts/Base.astro";
       }
     });
 
-    let touchStart: Pt | null = null;
+    let touchOrigin: Pt | null = null;
+    let swiped = false;
+
     canvas.addEventListener(
       "touchstart",
       (e) => {
         const t = e.touches[0];
-        touchStart = { x: t.clientX, y: t.clientY };
-        if (state !== "running") start();
+        touchOrigin = { x: t.clientX, y: t.clientY };
+        swiped = false;
+        if (state !== "running") {
+          start();
+          swiped = true;
+        }
       },
       { passive: true }
     );
@@ -273,27 +298,55 @@ import Base from "../layouts/Base.astro";
     canvas.addEventListener(
       "touchmove",
       (e) => {
-        if (!touchStart) return;
+        if (!touchOrigin) return;
         e.preventDefault();
         const t = e.touches[0];
-        const dx = t.clientX - touchStart.x;
-        const dy = t.clientY - touchStart.y;
-        if (Math.hypot(dx, dy) < 18) return;
+        const dx = t.clientX - touchOrigin.x;
+        const dy = t.clientY - touchOrigin.y;
+        if (Math.hypot(dx, dy) < 10) return;
+        swiped = true;
         if (Math.abs(dx) > Math.abs(dy)) {
-          enqueueDir({ x: dx > 0 ? 1 : -1, y: 0 });
+          steer({ x: dx > 0 ? 1 : -1, y: 0 });
         } else {
-          enqueueDir({ x: 0, y: dy > 0 ? 1 : -1 });
+          steer({ x: 0, y: dy > 0 ? 1 : -1 });
         }
-        touchStart = { x: t.clientX, y: t.clientY };
+        touchOrigin = { x: t.clientX, y: t.clientY };
       },
       { passive: false }
     );
 
-    canvas.addEventListener("click", () => {
-      canvas.focus();
-      if (state !== "running") start();
+    canvas.addEventListener("touchend", (e) => {
+      if (!swiped && state === "running" && e.changedTouches.length > 0) {
+        const rect = canvas.getBoundingClientRect();
+        const t = e.changedTouches[0];
+        const tx = ((t.clientX - rect.left) / rect.width) * COLS;
+        const ty = ((t.clientY - rect.top) / rect.height) * ROWS;
+        if (dir.x !== 0) {
+          steer({ x: 0, y: ty < snake[0].y ? -1 : 1 });
+        } else {
+          steer({ x: tx < snake[0].x ? -1 : 1, y: 0 });
+        }
+      }
+      touchOrigin = null;
     });
 
+    canvas.addEventListener("click", (e) => {
+      canvas.focus();
+      if (state !== "running") {
+        start();
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      const tx = ((e.clientX - rect.left) / rect.width) * COLS;
+      const ty = ((e.clientY - rect.top) / rect.height) * ROWS;
+      if (dir.x !== 0) {
+        steer({ x: 0, y: ty < snake[0].y ? -1 : 1 });
+      } else {
+        steer({ x: tx < snake[0].x ? -1 : 1, y: 0 });
+      }
+    });
+
+    window.addEventListener("themechange", draw);
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
     reset();
   }
