@@ -1,8 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    .fg { fill: #111; }
-    @media (prefers-color-scheme: dark) { .fg { fill: #fff; } }
+    .fg { fill: #161618; }
+    .off { fill: #9b9ba4; fill-opacity: 0.55; }
+    @media (prefers-color-scheme: dark) {
+      .fg { fill: #ededf0; }
+      .off { fill: #686873; fill-opacity: 0.65; }
+    }
   </style>
-  <path d="M8 7h18v5L15 22h11v5H6v-5L17 12H8z" fill="#ec4899" transform="translate(2 2)"/>
+  <path class="off" d="M8 7h18v5L15 22h11v5H6v-5L17 12H8z" transform="translate(2 2)"/>
   <path class="fg" d="M8 7h18v5L15 22h11v5H6v-5L17 12H8z"/>
 </svg>

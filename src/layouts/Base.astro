@@ -1,5 +1,17 @@
 ---
-const { title = "Zeyad Sobh", wide = false } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  wide?: boolean;
+  current?: "home" | "resume" | "fun" | "none";
+}
+
+const {
+  title = "Zeyad Sobh",
+  description = "Zeyad Sobh, Software Engineer II at Microsoft, working on high-volume data ingestion and backend systems.",
+  wide = false,
+  current = "none",
+} = Astro.props;
 ---
 
 <html lang="en">
@@ -7,72 +19,206 @@ const { title = "Zeyad Sobh", wide = false } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="Zeyad Sobh, Software Engineer II at Microsoft." />
+    <meta name="description" content={description} />
+    <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
   </head>
-  <body class={wide ? "wide" : undefined}>
-    <main>
-      <slot />
-    </main>
+  <body>
+    <div class:list={["shell", { wide }]}>
+      <header class="site-head">
+        <a class="brand-link" href="/" aria-label="Zeyad Sobh — Home">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path class="off-z" d="M8 7h18v5L15 22h11v5H6v-5L17 12H8z" transform="translate(2 2)" />
+            <path class="fg-z" d="M8 7h18v5L15 22h11v5H6v-5L17 12H8z" />
+          </svg>
+          {current !== "home" && <span>Zeyad Sobh</span>}
+        </a>
+        <nav class="head-nav" aria-label="Primary">
+          <a href="/resume/" aria-current={current === "resume" ? "page" : undefined}>Resume</a>
+          <a href="/fun/" aria-current={current === "fun" ? "page" : undefined}>Fun things</a>
+        </nav>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <slot name="footer" />
+    </div>
   </body>
 </html>
 
 <style is:global>
+  @font-face {
+    font-family: "Instrument Sans";
+    font-style: normal;
+    font-weight: 400 600;
+    font-display: swap;
+    src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
+  }
+
   :root {
     color-scheme: light dark;
-    --bg: #fafaf8;
-    --fg: #1a1a1a;
-    --muted: #444;
+    --bg: #fbfbfa;
+    --surface: #f2f2ef;
+    --fg: #161618;
+    --prose: #48484f;
+    --muted: #6e6e77;
+    --faint: #9b9ba4;
+    --line: rgba(0, 0, 0, 0.085);
+    --line-strong: rgba(0, 0, 0, 0.17);
+    --ring: 0 0 0 1px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.03);
   }
+
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #151515;
-      --fg: #ececec;
-      --muted: #b0b0b0;
+      --bg: #0e0e10;
+      --surface: #16161a;
+      --fg: #ededf0;
+      --prose: #b8b8c2;
+      --muted: #8a8a95;
+      --faint: #585862;
+      --line: rgba(255, 255, 255, 0.085);
+      --line-strong: rgba(255, 255, 255, 0.19);
+      --ring: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.4);
     }
   }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
   }
+
   body {
     margin: 0;
     min-height: 100vh;
-    display: grid;
-    place-items: center;
+    padding: clamp(2.25rem, 10vh, 6rem) 1.35rem 3.5rem;
     background: var(--bg);
     color: var(--fg);
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 15.5px;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
   }
-  main {
-    max-width: 32rem;
-    padding: 2rem 1.25rem;
+
+  .shell {
+    max-width: 34rem;
+    margin: 0 auto;
   }
-  body.wide {
-    place-items: start center;
+
+  .shell.wide {
+    max-width: 44rem;
   }
-  body.wide main {
-    max-width: 46rem;
-    width: 100%;
-    box-sizing: border-box;
+
+  .site-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2.25rem;
   }
-  h1 {
+
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--fg);
+    text-decoration: none;
     font-weight: 500;
-    font-size: 2.25rem;
-    margin: 0 0 0.75rem;
+    font-size: 14px;
   }
+
+  .mark {
+    width: 19px;
+    height: 19px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .mark .fg-z {
+    fill: var(--fg);
+  }
+
+  .mark .off-z {
+    fill: var(--faint);
+    opacity: 0.55;
+  }
+
+  .head-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    font-size: 14px;
+  }
+
+  .head-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 130ms ease;
+  }
+
+  .head-nav a:hover {
+    color: var(--fg);
+  }
+
+  .head-nav a[aria-current="page"] {
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  h1 {
+    font-size: 1.55rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin: 0 0 0.45rem;
+  }
+
   p {
-    line-height: 1.6;
+    margin: 0;
+    color: var(--prose);
+  }
+
+  .quiet-box {
+    background: var(--surface);
+    box-shadow: var(--ring);
+    border-radius: 6px;
+    padding: 1rem 1.15rem;
+    margin: 0.9rem 0 1.85rem;
+    color: var(--prose);
+    font-size: 14.5px;
+  }
+
+  .site-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.25rem;
+    padding-top: 1.1rem;
+    margin-top: 1.85rem;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px;
     color: var(--muted);
   }
-  nav {
-    margin-top: 1.25rem;
-    font: 0.9rem system-ui, sans-serif;
+
+  .site-foot a {
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color 130ms ease, border-color 130ms ease;
   }
-  nav a {
-    color: inherit;
-    margin-right: 1rem;
+
+  .site-foot a:hover {
+    color: var(--fg);
+    border-bottom-color: var(--line-strong);
   }
 </style>

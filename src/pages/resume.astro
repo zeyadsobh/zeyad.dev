@@ -7,112 +7,257 @@ const r = parse(raw);
 const pdf = "/zeyad-sobh-resume.pdf";
 ---
 
-<Base title="Resume · Zeyad Sobh" wide>
+<Base title="Resume · Zeyad Sobh" wide current="resume">
   <article class="resume">
-    <header>
-      <h1>{r.name}</h1>
-      <p class="contact">
-        {r.contact.map((c: { text: string; url?: string }) => (c.url ? <a href={c.url}>{c.text}</a> : <span>{c.text}</span>))}
-      </p>
-      <nav>
-        <a href="/">Home</a>
-        <a href={pdf}>View PDF</a>
-        <a href={pdf} download>Download PDF</a>
-      </nav>
+    <header class="res-head">
+      <div>
+        <h1>{r.name}</h1>
+        <p class="res-contact">
+          {r.contact.map((c: { text: string; url?: string }) =>
+            c.url ? <a href={c.url}>{c.text}</a> : <span>{c.text}</span>
+          )}
+        </p>
+      </div>
+      <div class="pdf-actions">
+        <a class="pdf-btn" href={pdf}>View PDF</a>
+        <a class="pdf-btn" href={pdf} download>Download PDF</a>
+      </div>
     </header>
 
-    <section>
+    <section class="res-sec">
       <h2>Experience</h2>
       {r.experience.map((e: any) => (
         <div class="entry">
-          <p class="row"><strong>{e.company}</strong><span>{e.location}</span></p>
-          {e.roles.map((ro: any) => <p class="row role"><em>{ro.title}</em><span>{ro.dates}</span></p>)}
-          <ul>{e.bullets.map((b: string) => <li>{b}</li>)}</ul>
+          <p class="res-row">
+            <span class="res-company">{e.company}</span>
+            <span class="res-meta">{e.location}</span>
+          </p>
+          {e.roles.map((ro: any) => (
+            <p class="res-row res-role">
+              <span>{ro.title}</span>
+              <span class="res-meta">{ro.dates}</span>
+            </p>
+          ))}
+          <ul class="res-bullets">
+            {e.bullets.map((b: string) => <li>{b}</li>)}
+          </ul>
         </div>
       ))}
     </section>
 
-    <section>
+    <section class="res-sec">
       <h2>Education</h2>
       {r.education.map((e: any) => (
         <div class="entry">
-          <p class="row"><strong>{e.school}</strong><span>{e.location}</span></p>
-          <p class="row role"><span>{e.degree} <em>— {e.note}</em></span><span>{e.date}</span></p>
-          {e.extra.map((x: any) => <p class="row role"><em>{x.title}</em><span>{x.dates}</span></p>)}
+          <p class="res-row">
+            <span class="res-company">{e.school}</span>
+            <span class="res-meta">{e.location}</span>
+          </p>
+          <p class="res-row res-role">
+            <span>{e.degree} <span class="res-note">({e.note})</span></span>
+            <span class="res-meta">{e.date}</span>
+          </p>
+          {e.extra.map((x: any) => (
+            <p class="res-row res-role">
+              <span>{x.title}</span>
+              <span class="res-meta">{x.dates}</span>
+            </p>
+          ))}
         </div>
       ))}
     </section>
 
-    <section>
+    <section class="res-sec">
       <h2>Skills</h2>
-      {r.skills.map((s: any) => <p class="skill"><strong>{s.label}:</strong> {s.value}</p>)}
+      <dl class="skills-dl">
+        {r.skills.map((s: any) => (
+          <>
+            <dt>{s.label}</dt>
+            <dd>{s.value}</dd>
+          </>
+        ))}
+      </dl>
     </section>
-
   </article>
+
+  <footer slot="footer" class="site-foot">
+    <a href="/">Home</a>
+    <div class="foot-links">
+      <a href={pdf}>View PDF</a>
+      <a href={pdf} download>Download PDF</a>
+    </div>
+  </footer>
 </Base>
 
 <style>
-  .resume header {
-    margin-bottom: 1.5rem;
-  }
-  .contact {
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 0.75rem;
-  }
-  .contact > * {
-    overflow-wrap: anywhere;
-  }
-  .contact a,
-  .resume nav a {
-    color: inherit;
-  }
-  .resume nav {
-    margin-top: 0.75rem;
-  }
-  h2 {
-    font-variant: small-caps;
-    font-weight: 400;
-    font-size: 1.15rem;
-    margin: 2rem 0 0.75rem;
-    padding-bottom: 0.15rem;
-    border-bottom: 1px solid var(--muted);
-  }
-  .entry {
-    margin-bottom: 1.5rem;
-  }
-  .row {
+  .res-head {
     display: flex;
     justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .res-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.95rem;
+    margin-top: 0.3rem;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .res-contact > * {
+    overflow-wrap: anywhere;
+  }
+
+  .res-contact a {
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    transition: color 130ms ease, border-color 130ms ease;
+  }
+
+  .res-contact a:hover {
+    color: var(--fg);
+    border-bottom-color: var(--fg);
+  }
+
+  .pdf-actions {
+    display: flex;
+    gap: 0.45rem;
+  }
+
+  .pdf-btn {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fg);
+    background: var(--surface);
+    box-shadow: var(--ring);
+    padding: 0.38rem 0.72rem;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background 130ms ease;
+  }
+
+  .pdf-btn:hover {
+    background: var(--line);
+  }
+
+  .res-sec {
+    margin-bottom: 1.85rem;
+  }
+
+  .res-sec:last-child {
+    margin-bottom: 0;
+  }
+
+  .res-sec h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--fg);
+    margin: 0 0 0.9rem;
+  }
+
+  .res-sec h2::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .entry {
+    margin-bottom: 1.35rem;
+  }
+
+  .entry:last-child {
+    margin-bottom: 0;
+  }
+
+  .res-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
     flex-wrap: wrap;
     column-gap: 1rem;
-    margin: 0;
-    color: var(--fg);
   }
-  .role {
-    font-size: 0.95rem;
-  }
-  .row > :last-child {
+
+  .res-row > :last-child {
     margin-left: auto;
     text-align: right;
   }
-  @media (max-width: 30rem) {
-    h1 {
-      font-size: 1.75rem;
-    }
+
+  .res-company {
+    font-weight: 600;
+    color: var(--fg);
+    font-size: 15px;
   }
-  ul {
-    margin: 0.8rem 0 0;
-    padding-left: 1.4rem;
-  }
-  li {
-    line-height: 1.55;
+
+  .res-meta {
+    font-size: 13px;
     color: var(--muted);
+  }
+
+  .res-role {
+    font-size: 14px;
+    color: var(--prose);
+    margin-top: 0.15rem;
+  }
+
+  .res-note {
+    color: var(--muted);
+  }
+
+  .res-bullets {
+    margin: 0.65rem 0 0;
+    padding-left: 1.2rem;
+    color: var(--prose);
+    font-size: 14.25px;
+  }
+
+  .res-bullets li {
+    line-height: 1.55;
     margin-bottom: 0.4rem;
   }
-  .skill {
-    margin: 0 0 0.25rem;
+
+  .res-bullets li:last-child {
+    margin-bottom: 0;
+  }
+
+  .skills-dl {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 0.4rem 1rem;
+    margin: 0;
+    font-size: 14.25px;
+  }
+
+  .skills-dl dt {
+    font-weight: 500;
     color: var(--fg);
+  }
+
+  .skills-dl dd {
+    margin: 0;
+    color: var(--prose);
+  }
+
+  .foot-links {
+    display: flex;
+    gap: 1.1rem;
+  }
+
+  @media (max-width: 520px) {
+    .skills-dl {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
+    .skills-dl dd {
+      margin-bottom: 0.55rem;
+    }
   }
 </style>

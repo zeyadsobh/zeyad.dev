@@ -1,18 +1,100 @@
 ---
 import Base from "../layouts/Base.astro";
 
-const links = [
-  { label: "Resume", href: "/resume/" },
+const pages = [
+  { label: "Resume", href: "/resume/", meta: "/resume/" },
+  { label: "Fun things", href: "/fun/", meta: "/fun/ · under construction" },
+];
+
+const socials = [
   { label: "GitHub", href: "https://github.com/zeyadsobh" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/zeyadsobh" },
   { label: "Email", href: "mailto:zeyadsobh@outlook.com" },
 ];
 ---
 
-<Base>
+<Base current="home">
   <h1>Zeyad Sobh</h1>
-  <p>Software Engineer II at Microsoft, working on Shopping.</p>
-  <nav>
-    {links.map((l) => <a href={l.href}>{l.label}</a>)}
-  </nav>
+  <p class="bio">
+    Software Engineer II at Microsoft, working on high-volume data ingestion and backend systems.
+  </p>
+
+  <ul class="leader-list">
+    {pages.map((p) => (
+      <li>
+        <a class="leader-row" href={p.href}>
+          <span class="leader-label">{p.label}</span>
+          <span class="leader-line" aria-hidden="true" />
+          <span class="leader-meta">{p.meta}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <footer slot="footer" class="site-foot">
+    <nav class="socials" aria-label="External links">
+      {socials.map((s) => <a href={s.href}>{s.label}</a>)}
+    </nav>
+    <span>This site is under construction.</span>
+  </footer>
 </Base>
+
+<style>
+  .bio {
+    margin-bottom: 1.9rem;
+    max-width: 31rem;
+  }
+
+  .leader-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  @media (hover: hover) {
+    .leader-list:hover li {
+      opacity: 0.42;
+    }
+    .leader-list li {
+      transition: opacity 140ms ease;
+    }
+    .leader-list li:hover {
+      opacity: 1;
+    }
+  }
+
+  .leader-row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.52rem 0;
+    text-decoration: none;
+    color: var(--fg);
+  }
+
+  .leader-label {
+    font-weight: 500;
+  }
+
+  .leader-line {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+    transition: background 140ms ease;
+  }
+
+  .leader-row:hover .leader-line {
+    background: var(--line-strong);
+  }
+
+  .leader-meta {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.15rem;
+  }
+</style>
